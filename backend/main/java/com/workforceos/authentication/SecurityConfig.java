@@ -58,7 +58,12 @@ public class SecurityConfig {
                     }
                 })
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(
-                        (request, response, exception) -> response.sendError(401, "Authentication required")))
+                        (request, response, exception) -> response.sendError(401, "Authentication required"))
+                        .accessDeniedHandler((request, response, exception) -> {
+                            response.setStatus(403);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Insufficient role\"}");
+                        }))
                 .addFilterBefore(bearerTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(tenantContextFilter, BearerTokenFilter.class);
         return http.build();
