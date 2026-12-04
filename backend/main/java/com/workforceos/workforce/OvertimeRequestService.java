@@ -108,6 +108,20 @@ public class OvertimeRequestService {
         return rejected;
     }
 
+    /**
+     * Total APPROVED overtime hours per employee for the current tenant, with dates in [from, to].
+     */
+    public java.util.Map<UUID, Double> approvedHoursByEmployee(LocalDate from, LocalDate to) {
+        UUID tenantId = TenantScope.require();
+        return overtimeRequestRepository.findAll().stream()
+                .filter(request -> tenantId.equals(request.organizationId()))
+                .map(OvertimeRequestEntity::toRecord)
+                .filter(request -> request.status() == OvertimeRequestStatus.APPROVED)
+                .filter(request -> !request.date().isBefore(from) && !request.date().isAfter(to))
+                .collect(java.util.stream.Collectors.groupingBy(OvertimeRequest::employeeId,
+                        java.util.stream.Collectors.summingDouble(OvertimeRequest::hours)));
+    }
+
     public OvertimeRequest findById(UUID id) {
         OvertimeRequestEntity overtimeRequest = overtimeRequestRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Overtime request not found"));

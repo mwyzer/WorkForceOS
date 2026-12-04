@@ -16,6 +16,7 @@ public final class EventTypes {
     public static final String EMPLOYEE_DEACTIVATED = "EmployeeDeactivated";
     public static final String COVERAGE_RISK_DETECTED = "CoverageRiskDetected";
     public static final String WORKFORCE_RISK_ELEVATED = "WorkforceRiskElevated";
+    public static final String PAYROLL_FINALIZED = "PayrollFinalized";
 
     private EventTypes() {
     }
