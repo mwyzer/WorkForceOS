@@ -4,27 +4,28 @@
 
 .charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 1rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .charts__empty {
   grid-column: 1 / -1;
-  color: var(--muted-on-paper);
-  background: #fff;
-  border: 1px dashed var(--paper-line);
-  border-radius: 10px;
+  color: var(--text-color-secondary);
+  background: var(--surface-card);
+  border: 1px dashed var(--surface-divider);
+  border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
   margin: 0;
 }
 
 .chart {
-  background: #fff;
-  border: 1px solid var(--paper-line);
-  border-radius: 10px;
-  padding: 1rem 1.1rem;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-divider);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  box-shadow: var(--wf-shadow-card);
   min-width: 0;
 }
 
@@ -33,15 +34,15 @@
 }
 
 .chart__title {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink-text);
-  margin: 0 0 0.8rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin: 0 0 0.85rem;
 }
 
 .stack {
   display: flex;
-  height: 1.4rem;
+  height: 1.75rem;
   border-radius: 6px;
   overflow: hidden;
 }
@@ -50,94 +51,81 @@
   border: none;
   padding: 0;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.95);
-  min-width: 2.2rem;
-
-  &--clickable {
-    cursor: pointer;
-  }
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 2.4rem;
 
   &--active {
-    outline: 2px solid var(--ink-950);
+    outline: 2px solid var(--text-color);
     outline-offset: -2px;
   }
 }
 
 .bar--high {
-  background: var(--red);
-
-  &:hover {
-    background: var(--red-dark);
-  }
+  background: var(--status-red-bg);
+  color: var(--status-red-text);
 }
 
 .bar--medium {
-  background: var(--amber);
-
-  &:hover {
-    background: var(--amber-dark);
-  }
+  background: var(--status-amber-bg);
+  color: var(--status-amber-text);
 }
 
 .bar--low {
-  background: var(--green);
+  background: var(--status-green-bg);
+  color: var(--status-green-text);
 }
 
 .chart__legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.8rem;
-  margin-top: 0.6rem;
+  margin-top: 0.65rem;
 }
 
 .legend__item {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.72rem;
-  color: var(--muted-on-paper);
+  font-size: 0.75rem;
+  color: var(--text-color-secondary);
 }
 
 .legend__dot {
   display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.65rem;
+  height: 0.65rem;
   border-radius: 999px;
+  border: 1px solid var(--surface-border);
 }
 
 .hbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 1.4fr 1.6rem;
+  grid-template-columns: minmax(0, 1fr) 1.4fr 1.8rem;
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  margin: 0 0 0.5rem;
-  padding: 0;
+  min-height: 2.35rem;
+  margin: 0 0 0.35rem;
+  padding: 0.25rem 0.4rem;
   border: none;
-  background: none;
+  border-radius: 6px;
+  background: transparent;
   font-family: inherit;
   text-align: left;
-  cursor: pointer;
 
-  &:last-child {
-    margin-bottom: 0;
+  &:hover {
+    background: var(--surface-hover);
   }
 
-  &:hover .hbar__fill {
-    opacity: 0.8;
-  }
-
-  &--active .hbar__fill {
-    outline: 2px solid var(--ink-950);
-    outline-offset: 1px;
+  &--active {
+    background: var(--surface-active-tint);
   }
 }
 
 .hbar__label {
-  font-size: 0.78rem;
-  color: var(--ink-text);
+  font-size: 0.8rem;
+  color: var(--text-color);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -145,9 +133,9 @@
 
 .hbar__track {
   height: 0.55rem;
-  background: var(--paper);
-  border: 1px solid var(--paper-line);
-  border-radius: 4px;
+  background: var(--surface-ground);
+  border: 1px solid var(--surface-divider);
+  border-radius: 999px;
   overflow: hidden;
 }
 
@@ -156,26 +144,28 @@
   display: block;
 
   &--amber {
-    background: var(--amber);
+    background: var(--status-amber-text);
   }
 
   &--ink {
-    background: var(--ink-950);
+    background: var(--primary-color);
   }
 }
 
 .hbar__count {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.78rem;
-  color: var(--muted-on-paper);
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
   text-align: right;
 }
 
 .vbar {
   display: flex;
   align-items: flex-end;
-  gap: 0.4rem;
+  gap: 0.35rem;
   height: 8rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
 }
 
 .vbar__col {
@@ -183,31 +173,31 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 1.85rem;
+  min-width: 1.85rem;
   height: 100%;
 }
 
 .vbar__bar {
   width: 100%;
   max-width: 2.2rem;
-  min-height: 2px;
-  background: var(--paper-line);
-  border-radius: 3px 3px 0 0;
+  min-height: 3px;
+  background: var(--primary-color);
+  border-radius: 4px 4px 0 0;
 
   &--high {
-    background: var(--red);
+    background: var(--status-red-solid);
   }
 
   &--medium {
-    background: var(--amber);
+    background: var(--status-amber-text);
   }
 }
 
 .vbar__axis {
   margin-top: 0.3rem;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.62rem;
-  color: var(--muted-on-paper);
+  font-size: 0.68rem;
+  color: var(--text-color-secondary);
   white-space: nowrap;
 }

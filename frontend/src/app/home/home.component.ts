@@ -83,11 +83,11 @@ export class HomeComponent implements OnInit {
   riskValueColor(riskIndex: number): string {
     switch (this.riskTimer(riskIndex)) {
       case 'danger':
-        return '#d9463f';
+        return 'var(--status-red-text)';
       case 'amber':
-        return '#c97f0b';
+        return 'var(--status-amber-text)';
       default:
-        return '#2f7d4f';
+        return 'var(--status-green-text)';
     }
   }
 }

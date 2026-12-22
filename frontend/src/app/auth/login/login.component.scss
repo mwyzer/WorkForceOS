@@ -1,33 +1,20 @@
 :host {
-  --ink-950: #0b0f1a;
-  --ink-800: #1a2236;
-  --ink-700: #2a3350;
-  --paper: #f7f5ef;
-  --paper-line: #e1ddd0;
-  --ink-text: #1c2333;
-  --muted-on-dark: #8b93ad;
-  --muted-on-paper: #756f63;
-  --amber: #f5a623;
-  --amber-dark: #c97f0b;
-  --red: #d9463f;
-
   display: block;
-  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 }
 
 .brand-panel {
-  background: var(--ink-950);
-  background-image: radial-gradient(circle at 15% 20%, var(--ink-800), transparent 55%);
-  color: #fff;
+  background: #0b1120;
+  color: #f8fafc;
   display: flex;
   align-items: center;
-  padding: 4rem 4rem;
+  padding: clamp(2.25rem, 5vw, 4rem);
 }
 
 .brand-panel__content {
@@ -37,26 +24,26 @@
 .wordmark {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 3.5rem;
+  gap: 0.7rem;
+  margin-bottom: 3rem;
 }
 
 .wordmark__mark {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  border: 1px solid var(--ink-700);
-  border-radius: 4px;
+  background: #60a5fa;
+  color: #0b1120;
+  border-radius: 6px;
   padding: 0.3rem 0.5rem;
-  color: var(--amber);
 }
 
 .wordmark__text {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.95rem;
   letter-spacing: 0.08em;
-  color: var(--muted-on-dark);
+  color: #cbd5e1;
   text-transform: uppercase;
 }
 
@@ -64,18 +51,18 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  margin-bottom: 2.5rem;
-  padding-bottom: 2.25rem;
-  border-bottom: 1px solid var(--ink-700);
+  margin-bottom: 2.25rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #1e293b;
 }
 
 .shift-clock__time {
   font-family: 'IBM Plex Mono', monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 3.75rem;
-  font-weight: 500;
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+  font-weight: 600;
   line-height: 1;
-  color: var(--amber);
+  color: #60a5fa;
   letter-spacing: 0.02em;
 }
 
@@ -83,128 +70,107 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.85rem;
   letter-spacing: 0.04em;
-  color: var(--muted-on-dark);
+  color: #cbd5e1;
   text-transform: uppercase;
 }
 
 .brand-panel__tagline {
-  font-size: 1.5rem;
-  font-weight: 500;
-  margin: 0 0 0.75rem;
-  color: #fff;
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 0.65rem;
+  color: #f8fafc;
 }
 
 .brand-panel__sub {
   font-size: 0.95rem;
   line-height: 1.6;
-  color: var(--muted-on-dark);
+  color: #cbd5e1;
   margin: 0;
 }
 
 .form-panel {
-  background: var(--paper);
+  background: var(--surface-ground);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
 }
 
 .login-card {
   width: 100%;
-  max-width: 22rem;
+  max-width: 24rem;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
   display: flex;
   flex-direction: column;
 }
 
 .login-card__title {
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: var(--ink-text);
-  margin: 0 0 0.4rem;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin: 0 0 0.35rem;
 }
 
 .login-card__subtitle {
   font-size: 0.9rem;
-  color: var(--muted-on-paper);
-  margin: 0 0 2rem;
+  color: var(--text-color-secondary);
+  margin: 0 0 1.75rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1.25rem;
-}
+  margin-bottom: 1.15rem;
 
-.field label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted-on-paper);
-  margin-bottom: 0.45rem;
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-color-secondary);
+    margin-bottom: 0.4rem;
+  }
 }
 
 .field__input {
-  font-family: inherit;
-  font-size: 1rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--paper-line);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--ink-text);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-
-  &:focus-visible {
-    outline: none;
-    border-color: var(--amber);
-    box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25);
-  }
+  width: 100%;
 
   &--invalid {
-    border-color: var(--red);
+    border-color: var(--status-red-text);
   }
 }
 
 .field__error {
-  font-size: 0.8rem;
-  color: var(--red);
-  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--status-red-text);
+  margin-top: 0.35rem;
 }
 
 .form-error {
   font-size: 0.85rem;
-  color: var(--red);
-  background: rgba(217, 70, 63, 0.08);
-  border: 1px solid rgba(217, 70, 63, 0.25);
-  border-radius: 6px;
-  padding: 0.65rem 0.8rem;
-  margin: 0 0 1.25rem;
+  font-weight: 600;
+  color: var(--status-red-text);
+  background: var(--status-red-bg);
+  border: 1px solid var(--status-red-text);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  margin: 0 0 1.15rem;
 }
 
 .submit-btn {
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--ink-950);
-  background: var(--amber);
-  border: none;
-  border-radius: 6px;
-  padding: 0.8rem 1rem;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  width: 100%;
+  justify-content: center;
+}
 
-  &:hover:not(:disabled) {
-    background: var(--amber-dark);
-  }
+.register-link {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-color-secondary);
 
-  &:focus-visible {
-    outline: 2px solid var(--ink-950);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
+  a {
+    color: var(--primary-color);
+    font-weight: 700;
+    text-decoration: underline;
   }
 }
 
@@ -214,19 +180,7 @@
     grid-template-rows: auto 1fr;
   }
 
-  .brand-panel {
-    padding: 2.5rem 1.75rem;
-  }
-
-  .shift-clock__time {
-    font-size: 2.75rem;
-  }
-
   .brand-panel__content {
     max-width: none;
-  }
-
-  .form-panel {
-    padding: 2rem 1.75rem 3rem;
   }
 }

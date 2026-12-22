@@ -119,8 +119,8 @@ export class EmployeesComponent implements OnInit {
           const team = this.teams.find((candidate) => candidate.id === employee.teamId);
           return {
             ...employee,
-            departmentName: department ? department.name : '—',
-            teamName: team ? team.name : '—'
+            departmentName: department ? department.name : 'Unassigned',
+            teamName: team ? team.name : 'Unassigned'
           };
         });
         this.loading = false;

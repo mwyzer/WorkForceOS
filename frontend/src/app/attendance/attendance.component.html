@@ -1,23 +1,10 @@
 <div class="attendance">
-  <header class="attendance__bar">
-    <span class="attendance__brand">WorkforceOS</span>
-    <nav class="attendance__nav">
-      <a class="attendance__link" routerLink="/">Overview</a>
-      <a class="attendance__link" routerLink="/employees">Employees</a>
-      <span class="attendance__link attendance__link--active">Attendance</span>
-      <a class="attendance__link" routerLink="/risk">Risk intelligence</a>
-      <a class="attendance__link" routerLink="/assistant">AI Assistant</a>
-      <a class="attendance__link" routerLink="/admin">Tenant Admin</a>
-    </nav>
-    <button type="button" class="attendance__logout" (click)="logout()">Sign out</button>
-  </header>
-
-  <main class="attendance__content">
+  <div class="attendance__content">
     <div class="attendance__heading">
-      <h1 class="attendance__title">Time & Attendance Clock</h1>
+      <h1 class="attendance__title">Time &amp; Attendance Clock</h1>
       <div class="employee-picker">
         <label for="emp-select">Active employee:</label>
-        <select id="emp-select" [(ngModel)]="selectedEmployeeId" (change)="onEmployeeChange()">
+        <select id="emp-select" class="wf-select" [(ngModel)]="selectedEmployeeId" (change)="onEmployeeChange()">
           <option *ngFor="let emp of employees" [value]="emp.id">
             {{ emp.firstName }} {{ emp.lastName }} ({{ emp.employeeNumber }})
           </option>
@@ -25,17 +12,16 @@
       </div>
     </div>
 
-    <!-- Clock & Status Card -->
-    <div class="clock-card">
+    <div class="sakai-card clock-card">
       <div class="digital-clock">
         <span class="digital-clock__time">{{ currentTime | date:'HH:mm:ss' }}</span>
         <span class="digital-clock__date">{{ currentTime | date:'fullDate' }}</span>
       </div>
 
       <div class="status-indicator">
-        <span class="status-pill status-pill--active" *ngIf="activeSession && !isOnBreak">Clocked In</span>
-        <span class="status-pill status-pill--break" *ngIf="activeSession && isOnBreak">On Break</span>
-        <span class="status-pill status-pill--idle" *ngIf="!activeSession">Clocked Out</span>
+        <p-tag *ngIf="activeSession && !isOnBreak" value="Clocked In" severity="success"></p-tag>
+        <p-tag *ngIf="activeSession && isOnBreak" value="On Break" severity="warning"></p-tag>
+        <p-tag *ngIf="!activeSession" value="Clocked Out" severity="secondary"></p-tag>
         <p class="status-subtext" *ngIf="activeSession">
           Session started at {{ activeSession.clockInAt | date:'shortTime' }}
         </p>
@@ -43,80 +29,103 @@
 
       <div class="clock-actions">
         <button
+          pButton
           type="button"
-          class="btn btn--in"
+          class="clock-btn"
           [disabled]="activeSession != null || loading || !selectedEmployeeId"
           (click)="clockIn()"
         >
-          Clock In
+          <i class="pi pi-sign-in" aria-hidden="true"></i>
+          <span>Clock In</span>
         </button>
 
         <button
+          pButton
           type="button"
-          class="btn btn--break"
+          class="p-button-outlined clock-btn"
           *ngIf="!isOnBreak"
           [disabled]="activeSession == null || loading"
           (click)="breakStart()"
         >
-          Start Break
+          <i class="pi pi-pause" aria-hidden="true"></i>
+          <span>Start Break</span>
         </button>
 
         <button
+          pButton
           type="button"
-          class="btn btn--break-end"
+          class="p-button-outlined clock-btn"
           *ngIf="isOnBreak"
           [disabled]="activeSession == null || loading"
           (click)="breakEnd()"
         >
-          End Break
+          <i class="pi pi-play" aria-hidden="true"></i>
+          <span>End Break</span>
         </button>
 
         <button
+          pButton
           type="button"
-          class="btn btn--out"
+          class="p-button-danger clock-btn"
           [disabled]="activeSession == null || loading"
           (click)="clockOut()"
         >
-          Clock Out
+          <i class="pi pi-sign-out" aria-hidden="true"></i>
+          <span>Clock Out</span>
         </button>
       </div>
 
-      <p class="feedback-msg" [ngClass]="{ 'feedback-msg--error': isError }" *ngIf="statusMessage">
+      <p class="feedback-msg" [ngClass]="{ 'feedback-msg--error': isError }" *ngIf="statusMessage" role="status">
         {{ statusMessage }}
       </p>
     </div>
 
-    <!-- History Log Table -->
-    <section class="history-panel">
+    <section class="sakai-card history-panel">
       <h2 class="history-panel__title">Attendance History</h2>
 
-      <div class="table-container">
-        <table class="table" *ngIf="history.length > 0; else noHistory">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Clock In</th>
-              <th>Clock Out</th>
-              <th>Session ID</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let s of history">
-              <td>
-                <span class="badge" [ngClass]="s.active ? 'badge--active' : 'badge--closed'">
-                  {{ s.active ? 'ACTIVE' : 'COMPLETED' }}
-                </span>
-              </td>
-              <td>{{ s.clockInAt | date:'medium' }}</td>
-              <td>{{ s.clockOutAt ? (s.clockOutAt | date:'medium') : '—' }}</td>
-              <td class="mono-id">{{ s.id }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <ng-template #noHistory>
-          <p class="empty-text">No attendance records found for this employee.</p>
+      <p-table
+        [value]="history"
+        styleClass="p-datatable-sm table"
+        responsiveLayout="stack"
+        [breakpoint]="'640px'"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col">Clock In</th>
+            <th scope="col">Clock Out</th>
+            <th scope="col">Session</th>
+          </tr>
         </ng-template>
-      </div>
+        <ng-template pTemplate="body" let-s>
+          <tr>
+            <td>
+              <span class="p-column-title">Status</span>
+              <p-tag
+                [value]="s.active ? 'ACTIVE' : 'COMPLETED'"
+                [severity]="s.active ? 'success' : 'secondary'"
+              ></p-tag>
+            </td>
+            <td>
+              <span class="p-column-title">Clock In</span>
+              {{ s.clockInAt | date:'medium' }}
+            </td>
+            <td>
+              <span class="p-column-title">Clock Out</span>
+              {{ s.clockOutAt ? (s.clockOutAt | date:'medium') : 'In progress' }}
+            </td>
+            <td class="mono-id">
+              <span class="p-column-title">Session</span>
+              {{ s.id | slice:0:8 }}
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="empty-text">No attendance records found for this employee. Clock in above to start a shift session.</td>
+          </tr>
+        </ng-template>
+      </p-table>
     </section>
-  </main>
+  </div>
 </div>

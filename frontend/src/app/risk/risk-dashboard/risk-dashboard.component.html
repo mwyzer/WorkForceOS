@@ -1,43 +1,29 @@
 <div class="risk">
-  <header class="risk__bar">
-    <span class="risk__brand">WorkforceOS</span>
-    <nav class="risk__nav">
-      <a class="risk__link" routerLink="/">Overview</a>
-      <a class="risk__link" routerLink="/employees">Employees</a>
-      <a class="risk__link" routerLink="/attendance">Attendance</a>
-      <span class="risk__link risk__link--active">Risk intelligence</span>
-      <a class="risk__link" routerLink="/assistant">AI Assistant</a>
-      <a class="risk__link" routerLink="/admin">Tenant Admin</a>
-    </nav>
-    <button type="button" class="risk__logout" (click)="logout()">Sign out</button>
-  </header>
-
-  <main class="risk__content">
+  <div class="risk__content">
     <div class="risk__heading">
       <h1 class="risk__title">Workforce risk intelligence</h1>
       <div class="risk__actions">
-        <span class="risk__mode" *ngIf="summary">Advisor: {{ summary.advisorMode }}</span>
+        <p-tag *ngIf="summary" [value]="'Advisor: ' + summary.advisorMode" severity="secondary"></p-tag>
         <button
+          pButton
           type="button"
-          class="risk__run"
           [disabled]="analyzing"
           (click)="runAnalysis()"
         >
-          {{ analyzing ? 'Analyzing…' : 'Run analysis now' }}
+          <i class="pi pi-refresh" aria-hidden="true"></i>
+          <span>{{ analyzing ? 'Analyzing…' : 'Run analysis now' }}</span>
         </button>
       </div>
     </div>
 
-    <p class="risk__status risk__status--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="risk__status risk__status--error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
-    <main class="risk__loading" *ngIf="loading && !summary">
+    <div class="risk__loading" *ngIf="loading && !summary">
       <p class="risk__status">Loading risk data…</p>
-    </main>
+    </div>
 
     <ng-container *ngIf="!loading || summary">
-      <app-risk-pipeline></app-risk-pipeline>
-
-      <section class="stat-grid" *ngIf="summary as summary">
+      <section class="stat-grid" *ngIf="summary as summary" aria-label="Risk summary metrics">
         <div
           class="stat-card stat-card--gauge"
           [class.stat-card--danger]="riskTimer(summary.riskIndex) === 'danger'"
@@ -55,49 +41,58 @@
           <span class="stat-card__value">{{ summary.riskIndex }}</span>
           <span class="stat-card__label">Risk index / 100</span>
         </div>
+
         <div class="stat-card">
           <span class="stat-card__value">{{ summary.coveragePercentage }}%</span>
           <span class="stat-card__label">Slot coverage</span>
         </div>
+
         <div class="stat-card">
           <span class="stat-card__value">{{ summary.openAlerts }}</span>
           <span class="stat-card__label">Open alerts</span>
         </div>
-        <div
+
+        <button
+          type="button"
           class="stat-card stat-card--danger stat-card--clickable"
           [class.stat-card--active]="severityFilter === 'HIGH'"
+          [attr.aria-pressed]="severityFilter === 'HIGH'"
           (click)="toggleSeverity('HIGH')"
-          title="Filter by high severity"
         >
           <span class="stat-card__value">{{ summary.highCount }}</span>
           <span class="stat-card__label">High severity</span>
-        </div>
-        <div
+        </button>
+
+        <button
+          type="button"
           class="stat-card stat-card--amber stat-card--clickable"
           [class.stat-card--active]="severityFilter === 'MEDIUM'"
+          [attr.aria-pressed]="severityFilter === 'MEDIUM'"
           (click)="toggleSeverity('MEDIUM')"
-          title="Filter by medium severity"
         >
           <span class="stat-card__value">{{ summary.mediumCount }}</span>
           <span class="stat-card__label">Medium severity</span>
-        </div>
-        <div
+        </button>
+
+        <button
+          type="button"
           class="stat-card stat-card--clickable"
           [class.stat-card--active]="severityFilter === 'LOW'"
+          [attr.aria-pressed]="severityFilter === 'LOW'"
           (click)="toggleSeverity('LOW')"
-          title="Filter by low severity"
         >
           <span class="stat-card__value">{{ summary.lowCount }}</span>
           <span class="stat-card__label">Low severity</span>
-        </div>
-        <div
+        </button>
+
+        <button
+          type="button"
           class="stat-card stat-card--clickable"
           (click)="resetFilters()"
-          title="Clear all filters"
         >
           <span class="stat-card__value">{{ summary.totalAssessments }}</span>
           <span class="stat-card__label">All assessments</span>
-        </div>
+        </button>
       </section>
 
       <app-risk-charts
@@ -114,35 +109,49 @@
         (selectDepartment)="toggleDepartment($event)"
       ></app-risk-charts>
 
-      <section class="panel" *ngIf="summary as summary">
+      <section class="sakai-card panel" *ngIf="summary as summary">
         <h2 class="panel__title">Latest analysis</h2>
         <p class="panel__analysis">{{ summary.latestAnalysis }}</p>
       </section>
 
-      <section class="panel">
+      <section class="sakai-card panel">
         <h2 class="panel__title">Alerts</h2>
-        <table class="table">
-          <thead>
+        <p-table
+          [value]="alerts"
+          styleClass="p-datatable-sm table"
+          responsiveLayout="stack"
+          [breakpoint]="'640px'"
+        >
+          <ng-template pTemplate="header">
             <tr>
-              <th>Severity</th>
-              <th>Summary</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th scope="col">Severity</th>
+              <th scope="col">Summary</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
             </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let alert of alerts">
-              <td><span [class]="severityClass(alert.severity)">{{ alert.severity }}</span></td>
-              <td>{{ alert.summary }}</td>
+          </ng-template>
+          <ng-template pTemplate="body" let-alert>
+            <tr>
               <td>
+                <span class="p-column-title">Severity</span>
+                <span [class]="severityClass(alert.severity)">{{ alert.severity }}</span>
+              </td>
+              <td>
+                <span class="p-column-title">Summary</span>
+                {{ alert.summary }}
+              </td>
+              <td>
+                <span class="p-column-title">Status</span>
                 <span [class]="severityClass(alert.status === 'OPEN' ? 'high' : 'low')">
                   {{ alert.status }}
                 </span>
               </td>
               <td>
+                <span class="p-column-title">Action</span>
                 <button
+                  pButton
                   type="button"
-                  class="risk__resolve"
+                  class="p-button-sm p-button-outlined"
                   *ngIf="alert.status === 'OPEN'"
                   (click)="resolveAlert(alert)"
                 >
@@ -150,14 +159,16 @@
                 </button>
               </td>
             </tr>
-            <tr *ngIf="alerts.length === 0">
-              <td colspan="4" class="table__empty">No alerts. The workforce looks covered.</td>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="4" class="table__empty">No open alerts. Run analysis above to re-evaluate current schedules.</td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
       </section>
 
-      <section class="panel" *ngIf="summary || assessments.length">
+      <section class="sakai-card panel" *ngIf="summary || assessments.length">
         <app-risk-assessments
           [assessments]="assessments"
           [departments]="departments"
@@ -171,6 +182,8 @@
           (resetFilters)="resetFilters()"
         ></app-risk-assessments>
       </section>
+
+      <app-risk-pipeline></app-risk-pipeline>
     </ng-container>
-  </main>
+  </div>
 </div>

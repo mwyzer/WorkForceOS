@@ -1,0 +1,488 @@
+<div class="payroll">
+  <div class="payroll__content">
+    <div class="payroll__heading">
+      <div>
+        <h1 class="payroll__title">Payroll &amp; Compensation</h1>
+        <p class="payroll__subtitle">Configure employee salary profiles, calculate monthly runs with approved overtime, and issue payslips.</p>
+      </div>
+
+      <form class="run-bar" (ngSubmit)="calculatePeriod()" *ngIf="!forbidden">
+        <label for="payroll-period" class="run-bar__label">Period</label>
+        <input
+          pInputText
+          id="payroll-period"
+          type="month"
+          class="run-bar__month"
+          [(ngModel)]="periodInput"
+          name="periodInput"
+          required
+        />
+        <button pButton type="submit" [disabled]="calculating || loading">
+          <i class="pi pi-calculator" aria-hidden="true"></i>
+          <span>{{ calculating ? 'Calculating…' : 'Calculate payroll' }}</span>
+        </button>
+      </form>
+    </div>
+
+    <p class="payroll__alert payroll__alert--error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+    <p class="payroll__alert payroll__alert--ok" *ngIf="feedbackMessage" role="status">{{ feedbackMessage }}</p>
+
+    <div class="payroll__loading" *ngIf="loading">
+      <p>Loading payroll profiles and runs…</p>
+    </div>
+
+    <ng-container *ngIf="!loading && !forbidden">
+      <div class="payroll__notice" *ngIf="configuredActiveCount === 0 && activeEmployeesCount > 0">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>
+          None of your {{ activeEmployeesCount }} active employees have a salary profile yet. Set up compensation profiles below so monthly payroll runs generate payslips.
+        </span>
+      </div>
+
+      <section class="stat-grid" aria-label="Payroll summary metrics">
+        <div class="stat-card">
+          <span class="stat-card__label">Configured active staff</span>
+          <span class="stat-card__value">{{ configuredActiveCount }} <small>/ {{ activeEmployeesCount }}</small></span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-card__label">Payroll runs</span>
+          <span class="stat-card__value">{{ runs.length }} <small>({{ draftRunsCount }} draft · {{ finalizedRunsCount }} final)</small></span>
+        </div>
+
+        <div class="stat-card" *ngIf="runs.length > 0">
+          <span class="stat-card__label">Latest net payout ({{ runs[0].period }})</span>
+          <span class="stat-card__value">{{ formatMoney(runs[0].totalNetPay) }}</span>
+        </div>
+
+        <div class="stat-card" *ngIf="selectedRun as active">
+          <span class="stat-card__label">Selected run ({{ active.period }})</span>
+          <div class="stat-card__tag-row">
+            <p-tag
+              [value]="active.status"
+              [severity]="active.status === 'FINALIZED' ? 'success' : 'warning'"
+            ></p-tag>
+            <span class="stat-card__meta">{{ active.payslipCount }} payslips</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sakai-card panel">
+        <div class="panel__head">
+          <h2 class="panel__title">Monthly Payroll Runs</h2>
+          <span class="panel__hint">Draft runs can be recalculated with new profiles or overtime before finalizing.</span>
+        </div>
+
+        <p-table
+          [value]="runs"
+          styleClass="p-datatable-sm table"
+          responsiveLayout="stack"
+          [breakpoint]="'640px'"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Period</th>
+              <th scope="col">Status</th>
+              <th scope="col">Payslips</th>
+              <th scope="col">Total Net Pay</th>
+              <th scope="col">Calculated</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-run>
+            <tr [class.row--selected]="selectedRun?.id === run.id">
+              <td class="mono">
+                <span class="p-column-title">Period</span>
+                <strong>{{ run.period }}</strong>
+              </td>
+              <td>
+                <span class="p-column-title">Status</span>
+                <p-tag
+                  [value]="run.status"
+                  [severity]="run.status === 'FINALIZED' ? 'success' : 'warning'"
+                ></p-tag>
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Payslips</span>
+                {{ run.payslipCount }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Total Net Pay</span>
+                {{ formatMoney(run.totalNetPay) }}
+              </td>
+              <td>
+                <span class="p-column-title">Calculated</span>
+                {{ run.calculatedAt | date:'mediumDate' }} · {{ run.createdBy }}
+              </td>
+              <td>
+                <span class="p-column-title">Actions</span>
+                <div class="row-actions">
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-outlined"
+                    (click)="selectRun(run)"
+                  >
+                    {{ selectedRun?.id === run.id ? 'Viewing slips' : 'View slips' }}
+                  </button>
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm"
+                    *ngIf="run.status === 'DRAFT'"
+                    [disabled]="processingRunId === run.id"
+                    (click)="finalizeRun(run)"
+                  >
+                    Finalize
+                  </button>
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-danger"
+                    *ngIf="run.status === 'DRAFT'"
+                    [disabled]="processingRunId === run.id"
+                    (click)="deleteRun(run)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="6" class="empty-cell">No payroll runs calculated yet. Choose a period above and click Calculate payroll.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </section>
+
+      <section class="sakai-card panel" *ngIf="selectedRun as activeRun">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title">Payslips for {{ activeRun.period }}</h2>
+            <span class="panel__hint">
+              {{ activeRun.status === 'FINALIZED' ? 'Locked final payout records.' : 'Draft calculation preview including approved overtime in this month.' }}
+            </span>
+          </div>
+          <p-tag
+            [value]="activeRun.status"
+            [severity]="activeRun.status === 'FINALIZED' ? 'success' : 'warning'"
+          ></p-tag>
+        </div>
+
+        <p class="empty-cell" *ngIf="loadingPayslips">Loading payslips…</p>
+
+        <p-table
+          *ngIf="!loadingPayslips"
+          [value]="payslips"
+          styleClass="p-datatable-sm table"
+          [paginator]="payslips.length > 10"
+          [rows]="10"
+          responsiveLayout="stack"
+          [breakpoint]="'640px'"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Employee</th>
+              <th scope="col">Base Salary</th>
+              <th scope="col">Allowance</th>
+              <th scope="col">Overtime</th>
+              <th scope="col">Gross Pay</th>
+              <th scope="col">Deductions</th>
+              <th scope="col">Net Pay</th>
+              <th scope="col">Payslip</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-slip>
+            <tr>
+              <td>
+                <span class="p-column-title">Employee</span>
+                <div>
+                  <span class="emp-name">{{ slip.employeeName }}</span>
+                  <span class="emp-num">{{ slip.employeeNumber }}</span>
+                </div>
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Base Salary</span>
+                {{ formatMoney(slip.baseSalary, slip.currency) }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Allowance</span>
+                {{ formatMoney(slip.fixedAllowance, slip.currency) }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Overtime</span>
+                {{ slip.overtimeHours }}h ({{ formatMoney(slip.overtimePay, slip.currency) }})
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Gross Pay</span>
+                {{ formatMoney(slip.grossPay, slip.currency) }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Deductions</span>
+                {{ formatMoney(slip.totalDeductions, slip.currency) }}
+              </td>
+              <td class="mono net-cell">
+                <span class="p-column-title">Net Pay</span>
+                {{ formatMoney(slip.netPay, slip.currency) }}
+              </td>
+              <td>
+                <span class="p-column-title">Payslip</span>
+                <div class="row-actions">
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-outlined"
+                    (click)="inspectPayslip(slip)"
+                  >
+                    Breakdown
+                  </button>
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-sm p-button-outlined"
+                    [disabled]="openingDocumentId === slip.id"
+                    (click)="openPrintablePayslip(slip)"
+                  >
+                    <i class="pi pi-print" aria-hidden="true"></i>
+                    <span>Print</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="8" class="empty-cell">
+                No payslips in this run. Configure salary profiles for active employees below, then click Calculate payroll for {{ activeRun.period }} to regenerate.
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </section>
+
+      <section class="sakai-card panel">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title">Employee Compensation Profiles</h2>
+            <span class="panel__hint">Active staff with a saved salary profile are included automatically in monthly payroll runs.</span>
+          </div>
+          <div class="search-box">
+            <label for="payroll-emp-search" class="sr-only">Search employees for payroll</label>
+            <span class="p-input-icon-left search-box__wrap">
+              <i class="pi pi-search" aria-hidden="true"></i>
+              <input
+                pInputText
+                id="payroll-emp-search"
+                type="search"
+                placeholder="Search employee…"
+                [(ngModel)]="profileSearch"
+              />
+            </span>
+          </div>
+        </div>
+
+        <p-table
+          [value]="employeeRows"
+          styleClass="p-datatable-sm table"
+          [paginator]="employeeRows.length > 10"
+          [rows]="10"
+          responsiveLayout="stack"
+          [breakpoint]="'640px'"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Employee</th>
+              <th scope="col">Staff Status</th>
+              <th scope="col">Base Salary</th>
+              <th scope="col">Allowance</th>
+              <th scope="col">Tax Rate</th>
+              <th scope="col">OT Multiplier</th>
+              <th scope="col">Profile</th>
+              <th scope="col">Action</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>
+                <span class="p-column-title">Employee</span>
+                <div>
+                  <span class="emp-name">{{ row.employee.firstName }} {{ row.employee.lastName }}</span>
+                  <span class="emp-num">{{ row.employee.employeeNumber }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="p-column-title">Staff Status</span>
+                <p-tag
+                  [value]="row.employee.active ? 'Active' : 'Inactive'"
+                  [severity]="row.employee.active ? 'success' : 'secondary'"
+                ></p-tag>
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Base Salary</span>
+                {{ row.profile ? formatMoney(row.profile.baseSalary, row.profile.currency) : 'Not set' }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Allowance</span>
+                {{ row.profile ? formatMoney(row.profile.fixedAllowance, row.profile.currency) : 'Not set' }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">Tax Rate</span>
+                {{ row.profile ? formatPercent(row.profile.taxRate) : 'Not set' }}
+              </td>
+              <td class="mono">
+                <span class="p-column-title">OT Multiplier</span>
+                {{ row.profile ? (row.profile.overtimeMultiplier + 'x / ' + row.profile.standardMonthlyHours + 'h') : 'Not set' }}
+              </td>
+              <td>
+                <span class="p-column-title">Profile</span>
+                <p-tag
+                  [value]="row.profile ? 'Configured' : 'Missing'"
+                  [severity]="row.profile ? 'success' : 'warning'"
+                ></p-tag>
+              </td>
+              <td>
+                <span class="p-column-title">Action</span>
+                <button
+                  pButton
+                  type="button"
+                  class="p-button-sm"
+                  [ngClass]="{ 'p-button-outlined': !!row.profile }"
+                  (click)="openProfileModal(row)"
+                >
+                  {{ row.profile ? 'Edit salary' : 'Set salary' }}
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="8" class="empty-cell">No employees found. Add employees first on the Employees page.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </section>
+    </ng-container>
+  </div>
+
+  <p-dialog
+    [(visible)]="profileDialogOpen"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="editingRow ? ('Compensation Profile: ' + editingRow.employee.firstName + ' ' + editingRow.employee.lastName) : 'Compensation Profile'"
+    [style]="{ width: 'min(30rem, 94vw)' }"
+    (onHide)="closeProfileModal()"
+  >
+    <form class="dialog-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      <div class="dialog-grid">
+        <div class="field">
+          <label for="prof-currency">Currency (3-letter ISO)</label>
+          <input pInputText id="prof-currency" type="text" maxlength="3" formControlName="currency" placeholder="IDR" />
+        </div>
+
+        <div class="field">
+          <label for="prof-hours">Standard monthly hours</label>
+          <input pInputText id="prof-hours" type="number" step="1" min="1" formControlName="standardMonthlyHours" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="prof-base">Base monthly salary</label>
+        <input pInputText id="prof-base" type="number" step="0.01" min="0" formControlName="baseSalary" />
+      </div>
+
+      <div class="dialog-grid">
+        <div class="field">
+          <label for="prof-allowance">Fixed monthly allowance</label>
+          <input pInputText id="prof-allowance" type="number" step="0.01" min="0" formControlName="fixedAllowance" />
+        </div>
+
+        <div class="field">
+          <label for="prof-deductions">Other fixed deductions</label>
+          <input pInputText id="prof-deductions" type="number" step="0.01" min="0" formControlName="otherDeductions" />
+        </div>
+      </div>
+
+      <div class="dialog-grid">
+        <div class="field">
+          <label for="prof-tax">Tax rate (%)</label>
+          <input pInputText id="prof-tax" type="number" step="0.1" min="0" max="100" formControlName="taxPercent" />
+        </div>
+
+        <div class="field">
+          <label for="prof-ot">Overtime multiplier (e.g. 1.5)</label>
+          <input pInputText id="prof-ot" type="number" step="0.1" min="0" formControlName="overtimeMultiplier" />
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button pButton type="button" class="p-button-outlined" (click)="closeProfileModal()">Cancel</button>
+        <button pButton type="submit" [disabled]="savingProfile || profileForm.invalid">
+          {{ savingProfile ? 'Saving…' : 'Save salary profile' }}
+        </button>
+      </div>
+    </form>
+  </p-dialog>
+
+  <p-dialog
+    [(visible)]="payslipDialogOpen"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="inspectedPayslip ? ('Payslip · ' + inspectedPayslip.employeeName + ' (' + inspectedPayslip.period + ')') : 'Payslip'"
+    [style]="{ width: 'min(30rem, 94vw)' }"
+  >
+    <div class="slip-detail" *ngIf="inspectedPayslip as slip">
+      <div class="slip-detail__group">
+        <h3>Earnings</h3>
+        <div class="slip-row">
+          <span>Base salary</span>
+          <span class="mono">{{ formatMoney(slip.baseSalary, slip.currency) }}</span>
+        </div>
+        <div class="slip-row">
+          <span>Fixed allowance</span>
+          <span class="mono">{{ formatMoney(slip.fixedAllowance, slip.currency) }}</span>
+        </div>
+        <div class="slip-row">
+          <span>Overtime ({{ slip.overtimeHours }} h)</span>
+          <span class="mono">{{ formatMoney(slip.overtimePay, slip.currency) }}</span>
+        </div>
+        <div class="slip-row slip-row--total">
+          <span>Gross pay</span>
+          <span class="mono">{{ formatMoney(slip.grossPay, slip.currency) }}</span>
+        </div>
+      </div>
+
+      <div class="slip-detail__group">
+        <h3>Deductions</h3>
+        <div class="slip-row">
+          <span>Tax</span>
+          <span class="mono">{{ formatMoney(slip.tax, slip.currency) }}</span>
+        </div>
+        <div class="slip-row">
+          <span>Other deductions</span>
+          <span class="mono">{{ formatMoney(slip.otherDeductions, slip.currency) }}</span>
+        </div>
+        <div class="slip-row slip-row--total">
+          <span>Total deductions</span>
+          <span class="mono">{{ formatMoney(slip.totalDeductions, slip.currency) }}</span>
+        </div>
+      </div>
+
+      <div class="slip-net">
+        <span>Net pay</span>
+        <span class="mono">{{ formatMoney(slip.netPay, slip.currency) }}</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button pButton type="button" class="p-button-outlined" (click)="payslipDialogOpen = false">Close</button>
+        <button pButton type="button" (click)="openPrintablePayslip(slip)">
+          <i class="pi pi-print" aria-hidden="true"></i>
+          <span>Open printable slip</span>
+        </button>
+      </div>
+    </div>
+  </p-dialog>
+</div>

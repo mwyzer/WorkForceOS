@@ -2,6 +2,14 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { SidebarModule } from 'primeng/sidebar';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
 
 import { AuthInterceptor } from './auth/auth.interceptor';
 import { LoginComponent } from './auth/login/login.component';
@@ -17,6 +25,7 @@ import { RiskAssessmentsComponent } from './risk/risk-assessments/risk-assessmen
 import { AssistantComponent } from './assistant/assistant.component';
 import { AttendanceComponent } from './attendance/attendance.component';
 import { TenantAdminComponent } from './admin/tenant-admin.component';
+import { ShellComponent } from './layout/shell.component';
 
 @NgModule({
   declarations: [
@@ -31,13 +40,21 @@ import { TenantAdminComponent } from './admin/tenant-admin.component';
     RiskDashboardComponent,
     RiskPipelineComponent,
     RiskChartsComponent,
-    RiskAssessmentsComponent
+    RiskAssessmentsComponent,
+    ShellComponent
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     HttpClientModule,
     FormsModule,
     ReactiveFormsModule,
+    ButtonModule,
+    TableModule,
+    TagModule,
+    DialogModule,
+    InputTextModule,
+    SidebarModule,
     AppRoutingModule
   ],
   providers: [

@@ -10,16 +10,24 @@ import { RiskDashboardComponent } from './risk/risk-dashboard/risk-dashboard.com
 import { AttendanceComponent } from './attendance/attendance.component';
 import { AssistantComponent } from './assistant/assistant.component';
 import { TenantAdminComponent } from './admin/tenant-admin.component';
+import { ShellComponent } from './layout/shell.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: '', component: HomeComponent, canActivate: [authGuard] },
-  { path: 'employees', component: EmployeesComponent, canActivate: [authGuard] },
-  { path: 'attendance', component: AttendanceComponent, canActivate: [authGuard] },
-  { path: 'risk', component: RiskDashboardComponent, canActivate: [authGuard] },
-  { path: 'assistant', component: AssistantComponent, canActivate: [authGuard] },
-  { path: 'admin', component: TenantAdminComponent, canActivate: [authGuard] },
+  {
+    path: '',
+    component: ShellComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', component: HomeComponent },
+      { path: 'employees', component: EmployeesComponent },
+      { path: 'attendance', component: AttendanceComponent },
+      { path: 'risk', component: RiskDashboardComponent },
+      { path: 'assistant', component: AssistantComponent },
+      { path: 'admin', component: TenantAdminComponent }
+    ]
+  },
   { path: '**', redirectTo: '' }
 ];
 

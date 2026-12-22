@@ -69,6 +69,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
       error: () => {
         this.history = [];
         this.activeSession = null;
+        this.showFeedback('Could not load attendance history for this employee.', true);
       }
     });
   }

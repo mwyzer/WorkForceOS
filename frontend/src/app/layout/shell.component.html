@@ -1,0 +1,119 @@
+<a class="skip-link" href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
+
+<div class="sakai-layout" [class.sakai-layout--collapsed]="desktopSidebarCollapsed">
+  <header class="sakai-topbar">
+    <div class="sakai-topbar__start">
+      <button
+        type="button"
+        class="sakai-topbar__btn"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="isMenuExpanded"
+        aria-label="Toggle navigation menu"
+      >
+        <i class="pi pi-bars" aria-hidden="true"></i>
+        <span class="sakai-topbar__btn-label">Menu</span>
+      </button>
+
+      <a class="sakai-brand" routerLink="/">
+        <span class="sakai-brand__mark" aria-hidden="true">WF</span>
+        <span class="sakai-brand__text">WorkforceOS</span>
+      </a>
+    </div>
+
+    <div class="sakai-topbar__end">
+      <button
+        type="button"
+        class="sakai-topbar__btn"
+        (click)="toggleTheme()"
+        [attr.aria-pressed]="isDark"
+      >
+        <i class="pi" [ngClass]="isDark ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
+        <span>{{ isDark ? 'Light mode' : 'Dark mode' }}</span>
+      </button>
+
+      <button
+        pButton
+        type="button"
+        class="p-button-sm p-button-outlined sakai-topbar__logout"
+        aria-label="Sign out"
+        (click)="logout()"
+      >
+        <i class="pi pi-sign-out" aria-hidden="true"></i>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sakai-body">
+    <aside class="sakai-sidebar" aria-label="Application sidebar">
+      <nav class="sakai-nav" aria-label="Primary">
+        <div class="sakai-nav__group" *ngFor="let section of navSections">
+          <span class="sakai-nav__heading">{{ section.heading }}</span>
+          <ul class="sakai-menu shell__menu" role="list">
+            <li class="sakai-menu__item" *ngFor="let item of section.items">
+              <a
+                class="sakai-link shell__link home__link"
+                [routerLink]="item.path"
+                routerLinkActive="sakai-link--active"
+                [routerLinkActiveOptions]="{ exact: item.exact }"
+                #rla="routerLinkActive"
+                [attr.aria-current]="rla.isActive ? 'page' : null"
+              >
+                <i [class]="item.icon + ' sakai-link__icon'" aria-hidden="true"></i>
+                <span>{{ item.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <p-sidebar
+      [(visible)]="mobileDrawerOpen"
+      position="left"
+      [modal]="true"
+      [style]="{ width: 'min(18.5rem, 86vw)' }"
+      ariaCloseLabel="Close menu"
+    >
+      <ng-template pTemplate="header">
+        <a class="sakai-brand" routerLink="/" (click)="closeMobileDrawer()">
+          <span class="sakai-brand__mark" aria-hidden="true">WF</span>
+          <span class="sakai-brand__text">WorkforceOS</span>
+        </a>
+      </ng-template>
+
+      <nav class="sakai-nav" aria-label="Mobile primary">
+        <div class="sakai-nav__group" *ngFor="let section of navSections">
+          <span class="sakai-nav__heading">{{ section.heading }}</span>
+          <ul class="sakai-menu" role="list">
+            <li class="sakai-menu__item" *ngFor="let item of section.items">
+              <a
+                class="sakai-link"
+                [routerLink]="item.path"
+                routerLinkActive="sakai-link--active"
+                [routerLinkActiveOptions]="{ exact: item.exact }"
+                #mRla="routerLinkActive"
+                [attr.aria-current]="mRla.isActive ? 'page' : null"
+                (click)="closeMobileDrawer()"
+              >
+                <i [class]="item.icon + ' sakai-link__icon'" aria-hidden="true"></i>
+                <span>{{ item.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sakai-drawer-footer">
+        <button pButton type="button" class="p-button-outlined sakai-drawer-logout" (click)="logout()">
+          <i class="pi pi-sign-out" aria-hidden="true"></i>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </p-sidebar>
+
+    <main id="main-content" class="sakai-main shell__main" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

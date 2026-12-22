@@ -13,19 +13,20 @@
 
       <p class="brand-panel__tagline">Every shift, accounted for.</p>
       <p class="brand-panel__sub">
-        Rosters, attendance, and time off — one clock for the whole floor.
+        Rosters, attendance, and time off: one clock for the whole floor.
       </p>
     </div>
   </section>
 
   <section class="form-panel">
-    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form class="sakai-card login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <h1 class="login-card__title">Sign in</h1>
       <p class="login-card__subtitle">Use your WorkforceOS account to continue.</p>
 
       <div class="field">
         <label for="username">Username</label>
         <input
+          pInputText
           id="username"
           type="text"
           formControlName="username"
@@ -41,6 +42,7 @@
       <div class="field">
         <label for="password">Password</label>
         <input
+          pInputText
           id="password"
           type="password"
           formControlName="password"
@@ -55,14 +57,14 @@
 
       <p class="form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
-      <button type="submit" class="submit-btn" [disabled]="submitting">
+      <button pButton type="submit" class="submit-btn" [disabled]="submitting">
         <span *ngIf="!submitting">Sign in</span>
         <span *ngIf="submitting">Signing in…</span>
       </button>
 
-      <div style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: #756f63;">
+      <div class="register-link">
         <span>New company? </span>
-        <a routerLink="/register" style="color: #0b0f1a; font-weight: 700; text-decoration: none;">Register organization</a>
+        <a routerLink="/register">Register organization</a>
       </div>
     </form>
   </section>

@@ -8,9 +8,11 @@
 
   <div class="filters" *ngIf="assessments.length">
     <input
+      pInputText
       type="search"
       class="filters__search"
       placeholder="Search assessments…"
+      aria-label="Search assessments"
       [(ngModel)]="search"
     />
     <button
@@ -32,7 +34,8 @@
       {{ humanType(entry.key) }}
     </button>
     <select
-      class="filters__select"
+      class="wf-select filters__select"
+      aria-label="Filter assessments by department"
       [ngModel]="departmentFilter"
       (ngModelChange)="toggleDepartmentSelection($event)"
     >
@@ -51,43 +54,44 @@
     </button>
   </div>
 
-  <table class="table">
-    <thead>
-      <tr>
-        <th>
-          <button type="button" class="table__sort" (click)="sortBy('type')">
-            Risk <span class="table__sort-arrow">{{ sortIndicator('type') }}</span>
-          </button>
-        </th>
-        <th>
-          <button type="button" class="table__sort" (click)="sortBy('severity')">
-            Severity <span class="table__sort-arrow">{{ sortIndicator('severity') }}</span>
-          </button>
-        </th>
-        <th>
-          <button type="button" class="table__sort" (click)="sortBy('score')">
-            Score <span class="table__sort-arrow">{{ sortIndicator('score') }}</span>
-          </button>
-        </th>
-        <th>Department</th>
-        <th>Summary</th>
-        <th>Details</th>
-      </tr>
-    </thead>
-    <tbody>
-      <ng-container *ngFor="let row of rows">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Risk assessments">
+    <table class="table table--stack">
+      <thead>
         <tr>
-          <td>{{ humanType(row.type) }}</td>
-          <td><span [class]="severityClass(row.severity)">{{ row.severity }}</span></td>
-          <td>{{ row.score }}</td>
-          <td>{{ departmentName(row.departmentId) }}</td>
-          <td>{{ row.summary }}</td>
-          <td>
-            <button type="button" class="assessments__toggle" (click)="toggleAssessment(row.id)">
-              {{ isExpanded(row.id) ? 'Hide' : 'Show' }}
+          <th scope="col">
+            <button type="button" class="table__sort" (click)="sortBy('type')">
+              Risk <span class="table__sort-arrow">{{ sortIndicator('type') }}</span>
             </button>
-          </td>
+          </th>
+          <th scope="col">
+            <button type="button" class="table__sort" (click)="sortBy('severity')">
+              Severity <span class="table__sort-arrow">{{ sortIndicator('severity') }}</span>
+            </button>
+          </th>
+          <th scope="col">
+            <button type="button" class="table__sort" (click)="sortBy('score')">
+              Score <span class="table__sort-arrow">{{ sortIndicator('score') }}</span>
+            </button>
+          </th>
+          <th scope="col">Department</th>
+          <th scope="col">Summary</th>
+          <th scope="col">Details</th>
         </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let row of rows">
+          <tr>
+            <td data-label="Risk">{{ humanType(row.type) }}</td>
+            <td data-label="Severity"><span [class]="severityClass(row.severity)">{{ row.severity }}</span></td>
+            <td data-label="Score">{{ row.score }}</td>
+            <td data-label="Department">{{ departmentName(row.departmentId) }}</td>
+            <td data-label="Summary">{{ row.summary }}</td>
+            <td data-label="Details">
+              <button type="button" class="assessments__toggle" (click)="toggleAssessment(row.id)">
+                {{ isExpanded(row.id) ? 'Hide' : 'Show' }}
+              </button>
+            </td>
+          </tr>
         <tr *ngIf="isExpanded(row.id)" class="table__detail">
           <td colspan="6">
             <div class="drawer">
@@ -130,4 +134,5 @@
       </tr>
     </tbody>
   </table>
+  </div>
 </div>

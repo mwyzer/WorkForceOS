@@ -28,6 +28,7 @@ export class TenantAdminComponent implements OnInit {
 
   statusMessage: string = '';
   isError: boolean = false;
+  loading: boolean = true;
 
   constructor(
     private readonly adminService: TenantAdminService,
@@ -40,8 +41,16 @@ export class TenantAdminComponent implements OnInit {
   }
 
   loadData(): void {
+    this.loading = true;
     this.adminService.getCurrentOrganization().subscribe({
-      next: (org) => (this.currentOrg = org)
+      next: (org) => {
+        this.currentOrg = org;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.notify('Could not load organization settings. Check your permissions or retry.', true);
+      }
     });
 
     this.adminService.getPlans().subscribe({
